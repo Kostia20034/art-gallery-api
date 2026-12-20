@@ -1,5 +1,6 @@
 package com.example.art_gallery.controller;
 
+import jakarta.validation.Valid;
 import com.example.art_gallery.dto.ContactRequestDTO;
 import com.example.art_gallery.dto.ContactResponseDTO;
 import com.example.art_gallery.service.ContactService;
@@ -23,7 +24,7 @@ public class ContactController {
     }
 
     @PostMapping
-    public ResponseEntity<ContactResponseDTO> submitContact(@RequestBody ContactRequestDTO payload) {
+    public ResponseEntity<ContactResponseDTO> submitContact(@Valid @RequestBody ContactRequestDTO payload) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.submitContact(payload));
     }
 

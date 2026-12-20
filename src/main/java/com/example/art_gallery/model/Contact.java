@@ -12,6 +12,7 @@ public class Contact {
 
     private String name;
     private String email;
+    @Column(length = 1000) // same limit as ContactRequestDTO
     private String message;
 
     @Column(updatable = false)
