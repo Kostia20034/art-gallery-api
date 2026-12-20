@@ -7,8 +7,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+
+import java.util.Map;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -35,5 +39,27 @@ class ContactControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(payload))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void shouldAcceptTheLongestAllowedMessage() throws Exception {
+        send("mina@example.com", "a".repeat(1000)).andExpect(status().isCreated());
+    }
+
+    @Test
+    void shouldExplainWhyAMessageWasRefused() throws Exception {
+        send("mina@example.com", "a".repeat(1001))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Message too long"));
+        send("not-an-email", "Hello")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid email format"));
+    }
+
+    private ResultActions send(String email, String message) throws Exception {
+        return mockMvc.perform(post("/api/v1/contact")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(
+                        Map.of("name", "Mina", "email", email, "message", message))));
     }
 }
