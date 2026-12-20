@@ -3,6 +3,8 @@ package com.example.art_gallery.service;
 import com.example.art_gallery.dto.AuthResponseDTO;
 import com.example.art_gallery.dto.LoginRequestDTO;
 import com.example.art_gallery.dto.RegisterRequestDTO;
+import com.example.art_gallery.exceptions.EmailAlreadyRegisteredException;
+import com.example.art_gallery.exceptions.InvalidCredentialsException;
 import com.example.art_gallery.security.JwtUtil;
 import com.example.art_gallery.model.User;
 import com.example.art_gallery.repository.UserRepository;
@@ -35,7 +37,7 @@ public class AuthService {
     public AuthResponseDTO register(RegisterRequestDTO request) {
         // check if email already exists
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
-            throw new RuntimeException("Email already registered");
+            throw new EmailAlreadyRegisteredException();
         }
 
         // create new user
@@ -60,11 +62,11 @@ public class AuthService {
     public AuthResponseDTO login(LoginRequestDTO request) {
         // find user by email
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+                .orElseThrow(InvalidCredentialsException::new);
 
         // check password matches
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
+            throw new InvalidCredentialsException();
         }
 
         // generate token and return
