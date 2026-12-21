@@ -28,8 +28,8 @@ Existing admins keep their role, because it is stored with the account. See
 `?category=`. It is a single database query. The paged endpoints stay for the
 admin list.
 
-**Why:** the collection is about 18 works, so pages only got in the way of
-browsing it. A separate endpoint leaves the paged answers unchanged for anything
+**Why:** the collection is small (9 works now, under 20 planned), so pages only
+got in the way of browsing it. A separate endpoint leaves the paged answers unchanged for anything
 that still uses them.
 
 ## No public accounts; login is for the admin only
