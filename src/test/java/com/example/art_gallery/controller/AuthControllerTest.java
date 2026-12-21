@@ -1,6 +1,7 @@
 package com.example.art_gallery.controller;
 
 import com.example.art_gallery.exceptions.GlobalExceptionHandler;
+import com.example.art_gallery.model.Role;
 import com.example.art_gallery.model.User;
 import com.example.art_gallery.repository.UserRepository;
 import com.example.art_gallery.security.JwtUtil;
@@ -26,53 +27,72 @@ class AuthControllerTest {
 
     private MockMvc mockMvc;
 
+    private static User account(String email, String password, Role role, BCryptPasswordEncoder encoder) {
+        User user = new User();
+        user.setEmail(email);
+        user.setPassword(encoder.encode(password));
+        user.setRole(role);
+        return user;
+    }
+
     @BeforeEach
     void setUp() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
-        User user = new User();
-        user.setEmail("mina@example.com");
-        user.setPassword(encoder.encode("correct-password"));
-
         UserRepository users = mock(UserRepository.class);
-        when(users.findByEmail("mina@example.com")).thenReturn(Optional.of(user));
+        when(users.findByEmail("solomia@example.com"))
+                .thenReturn(Optional.of(account("solomia@example.com", "correct-password", Role.ROLE_ADMIN, encoder)));
+        // An account made by the old public sign-up
+        when(users.findByEmail("mina@example.com"))
+                .thenReturn(Optional.of(account("mina@example.com", "correct-password", Role.ROLE_USER, encoder)));
 
-        AuthService service = new AuthService(users, encoder, mock(JwtUtil.class));
+        JwtUtil jwt = mock(JwtUtil.class);
+        when(jwt.generateToken("solomia@example.com", "ROLE_ADMIN")).thenReturn("admin-token");
+
+        AuthService service = new AuthService(users, encoder, jwt);
         mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(service))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
 
-    private ResultActions send(String action, String email, String password) throws Exception {
-        return mockMvc.perform(post("/api/v1/auth/" + action)
+    private ResultActions login(String email, String password) throws Exception {
+        return mockMvc.perform(post("/api/v1/auth/login")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}"));
     }
 
     @Test
+    void adminCanLogIn() throws Exception {
+        login("solomia@example.com", "correct-password")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("admin-token"));
+    }
+
+    @Test
     void wrongPasswordExplainsItself() throws Exception {
-        send("login", "mina@example.com", "wrong-password")
+        login("solomia@example.com", "wrong-password")
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
     }
 
     @Test
     void unknownEmailGivesTheSameAnswerAsWrongPassword() throws Exception {
-        send("login", "nobody@example.com", "wrong-password")
+        login("nobody@example.com", "wrong-password")
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
     }
 
     @Test
-    void takenEmailExplainsItself() throws Exception {
-        send("register", "mina@example.com", "long-enough")
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("Email already registered"));
+    void oldVisitorAccountsCannotLogIn() throws Exception {
+        login("mina@example.com", "correct-password")
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid email or password"));
     }
 
     @Test
-    void shortPasswordExplainsItself() throws Exception {
-        send("register", "new@example.com", "abc")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("Password must be at least 6 characters"));
+    void thereIsNoSignUp() throws Exception {
+        mockMvc.perform(post("/api/v1/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"new@example.com\",\"password\":\"long-enough\"}"))
+                .andExpect(status().isNotFound());
     }
 }

@@ -1,8 +1,7 @@
 # Decisions
 
 ## Failed requests explain themselves
-Wrong login returns 401, a taken email 409 and invalid fields 400, each with a
-JSON `message`. An unknown email and a wrong password give the same answer.
+Wrong login returns 401 and invalid fields 400, each with a JSON `message`. An unknown email and a wrong password give the same answer.
 
 **Why:** these used to end as an empty 403, so the website could not tell the
 user what went wrong. The identical login answer avoids revealing which emails
@@ -19,8 +18,8 @@ database. H2 is not PostgreSQL, so database-specific changes still need a check 
 the real one.
 
 ## The admin email comes from `ADMIN_EMAIL`
-If it is not set, the API still starts but no new account becomes admin. Existing
-admins keep their role, because it is stored with the account.
+Existing admins keep their role, because it is stored with the account. See
+"No public accounts" for how a new database gets its admin.
 
 **Why:** a personal email does not belong in public code.
 
@@ -32,3 +31,13 @@ admin list.
 **Why:** the collection is about 18 works, so pages only got in the way of
 browsing it. A separate endpoint leaves the paged answers unchanged for anything
 that still uses them.
+
+## No public accounts; login is for the admin only
+`/api/v1/auth/register` is gone, and only admin accounts can log in. Old visitor
+accounts get the same 401 as a wrong password. With `ADMIN_EMAIL` and
+`ADMIN_PASSWORD` both set, a missing admin account is created at startup; an
+existing account is never changed.
+
+**Why:** visitors browse and send messages without an account, so sign-up only
+created accounts that could do nothing. The startup account keeps a way to get
+an admin on a new database without reopening sign-up.

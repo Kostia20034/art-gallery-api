@@ -4,12 +4,12 @@
 **[API docs](https://art-gallery-api-production-683f.up.railway.app/swagger-ui/index.html)** ·
 **[Frontend code](https://github.com/Kostia20034/art-gallery-frontend)**
 
-Backend REST API for the Art Gallery web application. Built with Spring Boot, it handles artwork management, user authentication, and contact form submissions, backed by a PostgreSQL database.
+Backend REST API for the Art Gallery web application. Built with Spring Boot, it handles artwork management, admin login, and contact form submissions, backed by a PostgreSQL database.
 
 
 ## Features
 
-- 🔐 JWT-based authentication with role-based access control (Admin / User)
+- 🔐 JWT login for the admin; visitors browse and write without an account
 - 🖼️ Full CRUD for artworks (create, read, update, delete)
 - 📄 The whole collection in one list for the gallery, pages for the admin list
 - 📬 Contact form submission and storage
@@ -58,8 +58,8 @@ The API will start on `http://localhost:8080`.
 ./mvnw spring-boot:test-run
 ```
 
-This uses an in-memory database that is empty on every start. Register as
-`admin@example.com` to become the admin. Image upload does not work in this mode;
+This uses an in-memory database that is empty on every start. Log in as
+`admin@example.com` with the password `test-only-password`. Image upload does not work in this mode;
 paste an image address instead.
 
 ### Tests
@@ -78,7 +78,8 @@ The tests use the same in-memory database. GitHub runs them on every push.
 | `DATABASE_USERNAME` | Database username |
 | `DATABASE_PASSWORD` | Database password |
 | `JWT_SECRET` | Secret key used to sign JWT tokens, at least 32 characters |
-| `ADMIN_EMAIL` | The account registered with this email becomes the admin. Optional |
+| `ADMIN_EMAIL` | The admin's email. Optional, see `ADMIN_PASSWORD` |
+| `ADMIN_PASSWORD` | Optional. With `ADMIN_EMAIL`, creates that admin account at startup if it does not exist yet. Never changes an existing account |
 | `AWS_ACCESS_KEY_ID` | AWS key for image uploads |
 | `AWS_SECRET_ACCESS_KEY` | AWS secret for image uploads |
 
@@ -88,8 +89,9 @@ The tests use the same in-memory database. GitHub runs them on every push.
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| POST | `/api/v1/auth/register` | Public | Register a new user |
-| POST | `/api/v1/auth/login` | Public | Log in and receive a JWT |
+| POST | `/api/v1/auth/login` | Public | Admin login; returns a JWT |
+
+There is no sign-up. Only admin accounts can log in.
 
 ### Artworks
 

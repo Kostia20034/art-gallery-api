@@ -21,11 +21,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(401).body(Map.of("message", ex.getMessage()));
     }
 
-    @ExceptionHandler(EmailAlreadyRegisteredException.class)
-    public ResponseEntity<Map<String, String>> handleEmailTaken(EmailAlreadyRegisteredException ex) {
-        return ResponseEntity.status(409).body(Map.of("message", ex.getMessage()));
-    }
-
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, String>> handleValidation(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult().getFieldErrors().stream()
