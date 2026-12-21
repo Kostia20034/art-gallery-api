@@ -49,6 +49,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/v1/artworks/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/v1/artworks/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/v1/images/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/about").permitAll()
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/about").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtFilter,
