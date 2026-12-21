@@ -11,7 +11,7 @@ Backend REST API for the Art Gallery web application. Built with Spring Boot, it
 
 - 🔐 JWT-based authentication with role-based access control (Admin / User)
 - 🖼️ Full CRUD for artworks (create, read, update, delete)
-- 📄 Pagination support for artwork listings
+- 📄 The whole collection in one list for the gallery, pages for the admin list
 - 📬 Contact form submission and storage
 - ☁️ Image upload to AWS S3
 - 🛡️ Spring Security with stateless session management
@@ -95,6 +95,7 @@ The tests use the same in-memory database. GitHub runs them on every push.
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
+| GET | `/api/v1/artworks/all` | Public | List every artwork, newest first. Optional `?category=PORTRAIT` |
 | GET | `/api/v1/artworks` | Public | List artworks (paginated) |
 | GET | `/api/v1/artworks/{id}` | Public | Get a single artwork |
 | GET | `/api/v1/artworks/featured` | Public | List featured artworks |

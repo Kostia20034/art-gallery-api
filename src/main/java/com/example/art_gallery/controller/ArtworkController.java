@@ -35,6 +35,14 @@ public class ArtworkController {
             return ResponseEntity.ok(service.getAllArtworks(page,size));
 
     }
+    // Every artwork in one list, for the public gallery. The collection is small,
+    // so it is not split into pages. The paged endpoints stay for the admin list.
+    @GetMapping("/all")
+    public ResponseEntity<List<ArtworkResponseDTO>> getEveryArtwork(
+            @RequestParam(required = false) Category category) {
+        return ResponseEntity.ok(service.getAllArtworksUnpaged(category));
+    }
+
     @GetMapping("/category/{category}")
     public ResponseEntity<Page<ArtworkResponseDTO>> getCategoryArtworks(
             @RequestParam(defaultValue = "0") int page,

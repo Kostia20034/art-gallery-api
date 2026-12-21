@@ -23,3 +23,12 @@ If it is not set, the API still starts but no new account becomes admin. Existin
 admins keep their role, because it is stored with the account.
 
 **Why:** a personal email does not belong in public code.
+
+## The gallery gets the whole collection in one list
+`GET /api/v1/artworks/all` returns every artwork, newest first, with an optional
+`?category=`. It is a single database query. The paged endpoints stay for the
+admin list.
+
+**Why:** the collection is about 18 works, so pages only got in the way of
+browsing it. A separate endpoint leaves the paged answers unchanged for anything
+that still uses them.

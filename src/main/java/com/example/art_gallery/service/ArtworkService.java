@@ -16,6 +16,9 @@ import java.util.List;
 @Service
 public class ArtworkService {
 
+    // id breaks ties, so pieces added at the same moment keep a stable order
+    private static final Sort NEWEST_FIRST = Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"));
+
     private final ArtworkRepository repo;
 
     public ArtworkService(ArtworkRepository repo) {
@@ -30,6 +33,15 @@ public class ArtworkService {
     public Page<ArtworkResponseDTO> getAllArtworks(int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
         return repo.findAll(pageable).map(this::toResponseDTO);
+    }
+
+    // The whole collection in one query, newest first. Artworks have no linked
+    // tables, so there are no extra queries per artwork.
+    public List<ArtworkResponseDTO> getAllArtworksUnpaged(Category category) {
+        List<Artwork> artworks = category == null
+                ? repo.findAll(NEWEST_FIRST)
+                : repo.findByCategory(category, NEWEST_FIRST);
+        return artworks.stream().map(this::toResponseDTO).toList();
     }
 
     public List<ArtworkResponseDTO> getFeaturedArtworks() {
