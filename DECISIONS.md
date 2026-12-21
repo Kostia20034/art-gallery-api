@@ -48,6 +48,6 @@ the first save. `PUT /api/v1/about` is admin-only and replaces both. Paragraphs
 in `text` are separated by a blank line. The photo is uploaded with the usual
 `/api/v1/images/upload`, and only its `https://` address is stored here.
 
-**Why:** Solomia changes her bio herself from the dashboard, with no code change
+**Why:** Solomiia changes her bio herself from the dashboard, with no code change
 or redeploy. One text field is the simplest thing to edit, and the photo reuses
 the upload the artworks already have.
