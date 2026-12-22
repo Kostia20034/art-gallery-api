@@ -1,6 +1,6 @@
 # Art Gallery API
 
-**[Live site](https://solomia-art-gallery.vercel.app)** ·
+**[Live site](https://www.solomiia-art.me)** ·
 **[API docs](https://art-gallery-api-production-683f.up.railway.app/swagger-ui/index.html)** ·
 **[Frontend code](https://github.com/Kostia20034/art-gallery-frontend)**
 
