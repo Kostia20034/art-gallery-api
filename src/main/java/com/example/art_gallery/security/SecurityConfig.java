@@ -69,6 +69,8 @@ public class SecurityConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOrigins(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
         config.addAllowedOriginPattern("https://solomia-art-gallery.vercel.app");
+        config.addAllowedOriginPattern("https://solomiia-art.me");
+        config.addAllowedOriginPattern("https://www.solomiia-art.me");
         config.addAllowedOriginPattern("https://*.vercel.app");
         config.addAllowedMethod("*");
         config.addAllowedHeader("*");

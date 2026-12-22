@@ -28,29 +28,29 @@ class AdminAccountSetupTest {
 
     @Test
     void createsTheMissingAdminAccount() {
-        when(users.findByEmail("solomia@example.com")).thenReturn(Optional.empty());
+        when(users.findByEmail("solomiia@example.com")).thenReturn(Optional.empty());
 
-        start("solomia@example.com", "first-password");
+        start("solomiia@example.com", "first-password");
 
         ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
         verify(users).save(saved.capture());
-        assertEquals("solomia@example.com", saved.getValue().getEmail());
+        assertEquals("solomiia@example.com", saved.getValue().getEmail());
         assertEquals(Role.ROLE_ADMIN, saved.getValue().getRole());
         assertTrue(encoder.matches("first-password", saved.getValue().getPassword()));
     }
 
     @Test
     void neverChangesAnExistingAccount() {
-        when(users.findByEmail("solomia@example.com")).thenReturn(Optional.of(new User()));
+        when(users.findByEmail("solomiia@example.com")).thenReturn(Optional.of(new User()));
 
-        start("solomia@example.com", "new-password");
+        start("solomiia@example.com", "new-password");
 
         verify(users, never()).save(any());
     }
 
     @Test
     void doesNothingWithoutAPassword() {
-        start("solomia@example.com", "");
+        start("solomiia@example.com", "");
 
         verify(users, never()).findByEmail(any());
         verify(users, never()).save(any());

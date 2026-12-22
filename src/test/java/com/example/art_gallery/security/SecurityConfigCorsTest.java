@@ -6,6 +6,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -25,5 +26,18 @@ class SecurityConfigCorsTest {
 
         assertTrue(corsConfiguration.getAllowedOrigins().contains("http://127.0.0.1:5173"));
         assertTrue(corsConfiguration.getAllowedOrigins().contains("http://localhost:5173"));
+    }
+
+    @Test
+    void allowsTheNewAndTheOldSiteAddress() {
+        SecurityConfig config = new SecurityConfig(mock(JwtFilter.class), mock(UserRepository.class));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/api/v1/images/upload");
+
+        CorsConfiguration cors = config.corsConfigurationSource().getCorsConfiguration(request);
+
+        for (String site : new String[]{"https://solomiia-art.me", "https://www.solomiia-art.me", "https://solomia-art-gallery.vercel.app"}) {
+            assertEquals(site, cors.checkOrigin(site));
+        }
     }
 }

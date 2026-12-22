@@ -39,14 +39,14 @@ class AuthControllerTest {
     void setUp() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
         UserRepository users = mock(UserRepository.class);
-        when(users.findByEmail("solomia@example.com"))
-                .thenReturn(Optional.of(account("solomia@example.com", "correct-password", Role.ROLE_ADMIN, encoder)));
+        when(users.findByEmail("solomiia@example.com"))
+                .thenReturn(Optional.of(account("solomiia@example.com", "correct-password", Role.ROLE_ADMIN, encoder)));
         // An account made by the old public sign-up
         when(users.findByEmail("mina@example.com"))
                 .thenReturn(Optional.of(account("mina@example.com", "correct-password", Role.ROLE_USER, encoder)));
 
         JwtUtil jwt = mock(JwtUtil.class);
-        when(jwt.generateToken("solomia@example.com", "ROLE_ADMIN")).thenReturn("admin-token");
+        when(jwt.generateToken("solomiia@example.com", "ROLE_ADMIN")).thenReturn("admin-token");
 
         AuthService service = new AuthService(users, encoder, jwt);
         mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(service))
@@ -62,14 +62,14 @@ class AuthControllerTest {
 
     @Test
     void adminCanLogIn() throws Exception {
-        login("solomia@example.com", "correct-password")
+        login("solomiia@example.com", "correct-password")
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").value("admin-token"));
     }
 
     @Test
     void wrongPasswordExplainsItself() throws Exception {
-        login("solomia@example.com", "wrong-password")
+        login("solomiia@example.com", "wrong-password")
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid email or password"));
     }

@@ -51,3 +51,11 @@ in `text` are separated by a blank line. The photo is uploaded with the usual
 **Why:** Solomiia changes her bio herself from the dashboard, with no code change
 or redeploy. One text field is the simplest thing to edit, and the photo reuses
 the upload the artworks already have.
+
+## The site moves to solomiia-art.me; the old address still works
+The API accepts requests from `solomiia-art.me`, `www.solomiia-art.me` and the
+old `solomia-art-gallery.vercel.app`.
+
+**Why:** the artist spells her name Solomiia. Links with the old address were
+already shared, so it must keep working. A custom domain is not covered by the
+`*.vercel.app` rule, so without this the paintings would not load there.
