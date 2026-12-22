@@ -13,6 +13,7 @@ Backend REST API for the Art Gallery web application. Built with Spring Boot, it
 - 🖼️ Full CRUD for artworks (create, read, update, delete)
 - 📄 The whole collection in one list for the gallery, pages for the admin list
 - 📬 Contact form submission and storage
+- ✏️ About page text and photo that the admin edits, with no code change
 - ☁️ Image upload to AWS S3
 - 🛡️ Spring Security with stateless session management
 - 🗄️ PostgreSQL persistence via Spring Data JPA / Hibernate
@@ -112,6 +113,13 @@ There is no sign-up. Only admin accounts can log in.
 |---|---|---|---|
 | POST | `/api/v1/contact` | Public | Submit a contact form message |
 | GET | `/api/v1/contact` | Admin only | Read contact messages |
+
+### About page
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| GET | `/api/v1/about` | Public | Get the About page text and photo |
+| PUT | `/api/v1/about` | Admin only | Save the About page text and photo |
 
 ### Images
 
