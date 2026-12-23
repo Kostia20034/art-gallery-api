@@ -16,6 +16,12 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+// Looks at every request before it reaches the rest of the program and works out
+// who sent it. The admin's browser sends a token (a digital pass from logging in)
+// with each request, and this class checks it.
+//
+// A request without a valid token is not stopped here: it simply continues as a
+// visitor. SecurityConfig then decides whether visitors may do what it asks.
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
@@ -35,13 +41,16 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
+        // No token: continue as a visitor
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }
 
+        // Skip the word "Bearer " (7 characters) to get the token itself
         String token = authHeader.substring(7);
 
+        // Forged or expired token: also continue as a visitor
         if (!jwtUtil.isTokenValid(token)) {
             filterChain.doFilter(request, response);
             return;
@@ -50,7 +59,8 @@ public class JwtFilter extends OncePerRequestFilter {
         String email = jwtUtil.extractEmail(token);
         String role = jwtUtil.extractRole(token);
 
-
+        // The token is good. If the account still exists, mark this request as
+        // coming from that person, with that role.
         userRepository.findByEmail(email).ifPresent(user -> {
             List<SimpleGrantedAuthority> authorities =
                     List.of(new SimpleGrantedAuthority(role));

@@ -36,11 +36,13 @@ public class AdminAccountSetup implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        // Not set up, or the admin already exists: nothing to do
         if (adminEmail.isBlank() || adminPassword.isBlank()) return;
         if (userRepository.findByEmail(adminEmail).isPresent()) return;
 
         User admin = new User();
         admin.setEmail(adminEmail);
+        // Only a scrambled (hashed) version of the password is stored
         admin.setPassword(passwordEncoder.encode(adminPassword));
         admin.setRole(Role.ROLE_ADMIN);
         userRepository.save(admin);
