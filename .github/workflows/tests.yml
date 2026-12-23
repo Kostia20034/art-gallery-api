@@ -1,3 +1,5 @@
+# GitHub runs all the tests by itself on every push to main and on every pull
+# request, so a mistake is noticed early.
 name: Tests
 
 on:

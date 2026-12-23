@@ -1,4 +1,8 @@
+# Starts the backend and its database together on your own computer, with one
+# command: docker compose up --build
+# The passwords here are for local use only, never for the live site.
 services:
+  # The backend, at http://localhost:8080
   app:
     build: .
     ports:
@@ -16,6 +20,7 @@ services:
     depends_on:
       - db
 
+  # The PostgreSQL database
   db:
     image: postgres:15
     environment:
