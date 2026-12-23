@@ -3,6 +3,8 @@ package com.example.art_gallery.dto;
 import com.example.art_gallery.model.Category;
 import java.time.LocalDateTime;
 
+// What the website receives about an artwork. Kept separate from the database
+// version (model/Artwork), so only what the site needs is ever sent out.
 public class ArtworkResponseDTO {
 
     private int id;

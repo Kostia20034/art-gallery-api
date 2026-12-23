@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
+// A contact message as the admin sees it in the dashboard
 public class ContactResponseDTO {
 
     @NotBlank(message = "Name cannot be blank")
@@ -18,6 +19,8 @@ public class ContactResponseDTO {
     @NotBlank(message = "Message cannot be blank")
     @Size(max = 1000, message = "Message too long")
     private String message;
+
+    // When the message was sent
     private LocalDateTime createdAt;
 
     // Getters and Setters

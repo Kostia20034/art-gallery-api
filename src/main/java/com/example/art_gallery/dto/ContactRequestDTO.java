@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
+// What the contact form sends. The rules above each field are checked
+// automatically; if one fails, its message is shown to the visitor.
 public class ContactRequestDTO {
 
     @NotBlank(message = "Name cannot be blank")
@@ -18,6 +20,8 @@ public class ContactRequestDTO {
     @NotBlank(message = "Message cannot be blank")
     @Size(max = 1000, message = "Message too long")
     private String message;
+
+    // Ignored when saving: the server sets the time itself
     private LocalDateTime createdAt;
 
     // Getters and Setters

@@ -3,6 +3,9 @@ package com.example.art_gallery.dto;
 import com.example.art_gallery.model.Category;
 import jakarta.validation.constraints.*;
 
+// What the admin's form sends when adding or editing an artwork. The rules above
+// each field are checked automatically; if one fails, its message is shown to
+// the admin. (DTO = "data transfer object": a form filled in and sent over.)
 public class ArtworkRequestDTO {
 
     @NotBlank(message = "Title cannot be blank")
@@ -19,6 +22,7 @@ public class ArtworkRequestDTO {
     @NotNull(message = "Category is required")
     private Category category;
 
+    // Show this piece at the top of the home page?
     private boolean featured = false;
 
     // Getters and Setters
