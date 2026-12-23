@@ -10,6 +10,7 @@ import com.example.art_gallery.security.JwtUtil;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+// Checks logins and hands out the token that proves someone is the admin
 @Service
 public class AuthService {
 
