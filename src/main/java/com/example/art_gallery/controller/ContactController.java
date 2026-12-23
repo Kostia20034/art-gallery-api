@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+// Handles the contact form: visitors send messages, only the admin can read them
+// (the access rules are in SecurityConfig).
 @RestController
 @RequestMapping("/api/v1/contact")
 public class ContactController {
@@ -23,11 +25,13 @@ public class ContactController {
         this.service = service;
     }
 
+    // A visitor sends a message
     @PostMapping
     public ResponseEntity<ContactResponseDTO> submitContact(@Valid @RequestBody ContactRequestDTO payload) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.submitContact(payload));
     }
 
+    // The admin reads all messages
     @GetMapping
     public ResponseEntity<List<ContactResponseDTO>> getContactInfo() {
         return ResponseEntity.ok(service.getContactInfo());
