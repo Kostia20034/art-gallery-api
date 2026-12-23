@@ -9,8 +9,9 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
@@ -26,12 +27,22 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
+// Receives a picture from the admin, checks it, and stores it in Amazon S3
+// (online file storage). The answer is the picture's new web address.
 @RestController
 @RequestMapping("/api/v1/images")
-@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173", "https://solomia-art-gallery.vercel.app", "https://solomiia-art.me", "https://www.solomiia-art.me"})
+@CrossOrigin(origins = {
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://solomia-art-gallery.vercel.app",
+        "https://solomiia-art.me",
+        "https://www.solomiia-art.me"
+})
 public class S3Controller {
 
-    private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024;
+    private static final Logger log = LoggerFactory.getLogger(S3Controller.class);
+
+    private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024; // 10 MB
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
             "image/jpeg",
             "image/jpg",
@@ -54,6 +65,7 @@ public class S3Controller {
 
     @PostMapping("/upload")
     public ResponseEntity<Map<String, String>> uploadImage(@RequestParam("file") MultipartFile file) {
+        // Step 1: refuse anything that is not a picture of a reasonable size
         if (file == null || file.isEmpty()) {
             return ResponseEntity.badRequest().body(Map.of("error", "No file provided"));
         }
@@ -69,6 +81,8 @@ public class S3Controller {
                     .body(Map.of("error", "Only image files are allowed"));
         }
 
+        // Step 2: check the file name. Removing any folder path stops a file from
+        // pretending to belong somewhere else.
         String originalFileName = StringUtils.cleanPath(
                 Objects.requireNonNullElse(file.getOriginalFilename(), "upload")
         );
@@ -78,6 +92,8 @@ public class S3Controller {
                     .body(Map.of("error", "Invalid file name"));
         }
 
+        // Step 3: give the file a random, unique name, keeping only its ending
+        // (.jpg, .png), so two pictures called "photo.jpg" never overwrite each other
         String extension = "";
         int dotIndex = fileName.lastIndexOf('.');
         if (dotIndex > 0 && dotIndex < fileName.length() - 1) {
@@ -85,6 +101,7 @@ public class S3Controller {
         }
         String key = UUID.randomUUID() + extension;
 
+        // Step 4: send the picture to S3
         try (InputStream inputStream = file.getInputStream()) {
             s3Client.putObject(
                     PutObjectRequest.builder()
@@ -94,16 +111,12 @@ public class S3Controller {
                             .build(),
                     RequestBody.fromInputStream(inputStream, file.getSize())
             );
-        // } catch (S3Exception e) {
-        //     return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-        //             .body(Map.of("error", "Image upload failed while storing the file in S3"));
-        // } 
         } catch (S3Exception e) {
-    System.out.println("S3 ERROR: " + e.awsErrorDetails().errorCode() + " - " + e.awsErrorDetails().errorMessage());
-    return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-            .body(Map.of("error", "Image upload failed while storing the file in S3"));
-}
-        catch (IOException e) {
+            // Details go to the server log; the admin gets a short, clear message
+            log.error("S3 refused the upload", e);
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .body(Map.of("error", "Image upload failed while storing the file in S3"));
+        } catch (IOException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("error", "Image upload failed while reading the file"));
         } catch (Exception e) {
@@ -111,6 +124,7 @@ public class S3Controller {
                     .body(Map.of("error", "Image upload failed: " + e.getMessage()));
         }
 
+        // Step 5: answer with the address where the picture can now be seen
         String url = String.format("https://%s.s3.%s.amazonaws.com/%s", bucketName, region, key);
         return ResponseEntity.ok(Map.of("url", url));
     }
