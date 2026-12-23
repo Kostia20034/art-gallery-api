@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 public class AboutPage {
     public static final int ID = 1;
 
+    // Always 1, so saving again changes the same page instead of adding another
     @Id
     private int id = ID;
 

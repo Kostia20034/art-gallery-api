@@ -3,6 +3,7 @@ package com.example.art_gallery.model;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+// One message from the contact form, stored as a row in the "contacts" table
 @Entity
 @Table(name = "contacts")
 public class Contact {
@@ -12,12 +13,15 @@ public class Contact {
 
     private String name;
     private String email;
+
     @Column(length = 1000) // same limit as ContactRequestDTO
     private String message;
 
+    // When the message arrived. Set once, never changed.
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    // Runs by itself just before a new message is saved
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
