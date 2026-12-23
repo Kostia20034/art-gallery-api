@@ -22,11 +22,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// Uses a fake repository, so it needs no database
+// Checks the login: the right password works, and every kind of wrong login gets
+// the same answer. Uses a fake repository, so it needs no database
 class AuthControllerTest {
 
     private MockMvc mockMvc;
 
+    // Makes a test account with a scrambled password, like the real ones
     private static User account(String email, String password, Role role, BCryptPasswordEncoder encoder) {
         User user = new User();
         user.setEmail(email);

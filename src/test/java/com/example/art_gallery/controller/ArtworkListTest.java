@@ -20,6 +20,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// Checks the list behind the public gallery: complete, newest first, can be
+// filtered, and quick to load however many artworks there are.
 @SpringBootTest
 @AutoConfigureMockMvc
 class ArtworkListTest {
@@ -33,11 +35,13 @@ class ArtworkListTest {
     @Autowired
     private EntityManagerFactory entityManagerFactory;
 
+    // Each test starts with an empty collection
     @BeforeEach
     void setUp() {
         repo.deleteAll();
     }
 
+    // Puts one made-up artwork in the test database
     private void add(String title, Category category) {
         Artwork artwork = new Artwork();
         artwork.setTitle(title);

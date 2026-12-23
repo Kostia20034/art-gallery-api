@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+// This is a gallery, not a shop: checks that nothing like a price is sent out
 class ArtworkResponseDTOTest {
 
     @Test

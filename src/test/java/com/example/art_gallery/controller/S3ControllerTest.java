@@ -1,6 +1,5 @@
 package com.example.art_gallery.controller;
 
-import com.example.art_gallery.controller.S3Controller;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -20,6 +19,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// Checks that an uploaded picture is stored and its web address comes back.
+// Amazon S3 is replaced by a stand-in, so nothing is really uploaded.
 class S3ControllerTest {
 
     @Test

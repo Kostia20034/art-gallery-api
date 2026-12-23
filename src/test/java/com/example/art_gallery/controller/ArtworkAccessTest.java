@@ -19,6 +19,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// Checks who may do what: the admin can add, edit and delete artworks; visitors
+// and old accounts cannot, and nobody can sign up.
 @SpringBootTest
 @AutoConfigureMockMvc
 class ArtworkAccessTest {

@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
+// Checks which websites may use the API: our own addresses, old and new, and a
+// developer's own computer.
 class SecurityConfigCorsTest {
 
     @Test
@@ -36,7 +38,10 @@ class SecurityConfigCorsTest {
 
         CorsConfiguration cors = config.corsConfigurationSource().getCorsConfiguration(request);
 
-        for (String site : new String[]{"https://solomiia-art.me", "https://www.solomiia-art.me", "https://solomia-art-gallery.vercel.app"}) {
+        for (String site : new String[]{
+                "https://solomiia-art.me",
+                "https://www.solomiia-art.me",
+                "https://solomia-art-gallery.vercel.app"}) {
             assertEquals(site, cors.checkOrigin(site));
         }
     }

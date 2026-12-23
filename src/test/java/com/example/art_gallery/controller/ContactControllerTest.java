@@ -15,6 +15,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// Checks the contact form: good messages are accepted, and a refused one comes
+// with the reason.
 @SpringBootTest
 @AutoConfigureMockMvc
 class ContactControllerTest {
@@ -56,6 +58,7 @@ class ContactControllerTest {
                 .andExpect(jsonPath("$.message").value("Invalid email format"));
     }
 
+    // Sends a message through the contact form
     private ResultActions send(String email, String message) throws Exception {
         return mockMvc.perform(post("/api/v1/contact")
                 .contentType(MediaType.APPLICATION_JSON)

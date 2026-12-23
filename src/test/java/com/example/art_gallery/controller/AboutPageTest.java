@@ -19,6 +19,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+// Checks the About page: it starts empty, the admin can change it, nobody else can
 @SpringBootTest
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.BEFORE_EACH_TEST_METHOD) // each test starts with no About page
@@ -35,6 +36,7 @@ class AboutPageTest {
     @Autowired
     private JwtUtil jwtUtil;
 
+    // Logs in with the test admin account and returns the token to send along
     private String logInAsAdmin() throws Exception {
         String body = mockMvc.perform(post("/api/v1/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -44,6 +46,7 @@ class AboutPageTest {
         return "Bearer " + objectMapper.readTree(body).get("token").asText();
     }
 
+    // Tries to save the page. Without an authorization it is a visitor trying.
     private ResultActions save(String authorization, String text, String photoUrl) throws Exception {
         var request = put(ABOUT).contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(Map.of("text", text, "photoUrl", photoUrl)));

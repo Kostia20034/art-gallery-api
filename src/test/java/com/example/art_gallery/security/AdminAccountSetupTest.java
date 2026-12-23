@@ -17,11 +17,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+// Checks the admin account made at startup: created when missing, never changed
+// when it exists, and skipped without a password.
 class AdminAccountSetupTest {
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final UserRepository users = mock(UserRepository.class);
 
+    // Acts as if the server starts with this ADMIN_EMAIL and ADMIN_PASSWORD
     private void start(String email, String password) {
         new AdminAccountSetup(users, encoder, email, password).run(null);
     }
